@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  pkgs-previous,
   # pkgs-stable,
   llmAgents,
   helium,
@@ -55,12 +56,13 @@
     # GUI
 
     inherit helium;
-    inherit (pkgs) firefox herdr-desktop;
+    inherit (pkgs) firefox;
 
-    inherit (llmAgents) chatgpt;
+    inherit (llmAgents) chatgpt herdr-app herdr-core;
 
     inherit (pkgs) spotifast;
-    inherit (pkgs) rustdesk-flutter evtest;
+    inherit (pkgs-previous) rustdesk-flutter;
+    inherit (pkgs) evtest;
     inherit (pkgs) tokei;
 
     inherit cohle;

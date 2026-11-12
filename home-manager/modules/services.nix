@@ -1,35 +1,42 @@
 {
-  programs.fuzzel = {
+  pkgs,
+  pkgs-previous,
+  lib,
+  ...
+}: {
+  home.packages = lib.attrValues {
+    inherit (pkgs) wlr-randr wl-mirror wl-clipboard;
+    inherit (pkgs.kdePackages) dolphin gwenview okular;
+  };
+
+  services.wpaperd.enable = true;
+
+  services.mako = {
     enable = true;
-
     settings = {
-      main = {
-        width = 35;
-        lines = 10;
-        horizontal-pad = 10;
-        vertical-pad = 10;
-        inner-pad = 5;
-        line-height = 20;
-        image-size-ratio = 1;
-        prompt = "❯ ";
-      };
+      layer = "overlay";
+      default-timeout = 5000;
+      border-size = 1;
+      ignore-timeout = false;
 
-      border = {
-        width = 1;
-        radius = 0;
-      };
-
-      key-bindings = {
-        prev = "none";
-        next = "none";
-        prev-with-wrap = "Up Control+p";
-        next-with-wrap = "Down Control+n";
-      };
+      width = 350;
+      height = 350;
+      max-icon-size = 80;
     };
+  };
+
+  services.gammastep = {
+    enable = true;
+    tray = true;
+    provider = "manual";
+    dawnTime = "05:00-07:00";
+    duskTime = "18:00-21:00";
+    temperature.night = 2700;
   };
 
   systemd.user.services.clipcat.Unit.After = ["graphical-session.target"];
   services.clipcat = {
+    package = pkgs-previous.clipcat;
     enable = true;
     enableSystemdUnit = true;
     # Track only regular Ctrl+C clipboard changes. Watching and synchronizing

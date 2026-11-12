@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    # Temporary fallback for packages broken in the current nixpkgs revision.
+    nixpkgs-previous.url = "github:nixos/nixpkgs/1d060086d60cb76a40cf37109f979d88a5bd6396";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.05";
 
     home-manager = {
@@ -54,6 +56,7 @@
 
   outputs = {
     nixpkgs,
+    nixpkgs-previous,
     nixpkgs-stable,
     home-manager,
     ...
@@ -65,6 +68,10 @@
       config.allowUnfree = true;
     };
     pkgs-stable = import nixpkgs-stable {
+      inherit system;
+      config.allowUnfree = true;
+    };
+    pkgs-previous = import nixpkgs-previous {
       inherit system;
       config.allowUnfree = true;
     };
@@ -87,7 +94,7 @@
     homeConfigurations.${user} = home-manager.lib.homeManagerConfiguration {
       pkgs = pkgs;
       extraSpecialArgs = {
-        inherit pkgs-stable;
+        inherit pkgs-stable pkgs-previous;
         ghostty = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         neovim-nightly = inputs.neovim-nightly.packages.${pkgs.stdenv.hostPlatform.system}.default;

@@ -9,7 +9,7 @@
       enable = true;
       targets = ["graphical-session.target"];
     };
-    style = lib.mkAfter (builtins.readFile ../../dots/waybar/style.css);
+    style = lib.mkAfter (builtins.readFile ../dots/waybar/style.css);
     settings = {
       mainBar = {
         layer = "top";
@@ -127,7 +127,7 @@
           tooltip-format = "{essid} - {ifname}";
           tooltip-format-disconnected = "Disconnected";
           interval = 30;
-          on-click = "${pkgs.iwmenu}/bin/iwmenu -l fuzzel -s 2";
+          on-click = "${pkgs.bash}/bin/bash ${../dots/scripts/network_menu}";
         };
 
         battery = {

@@ -1,4 +1,9 @@
 {pkgs, ...}: {
+  home.shellAliases = {
+    x = "xdg-open";
+    zed = "zeditor";
+  };
+
   programs = {
     zsh = {
       enable = true;
@@ -27,11 +32,6 @@
           file = "share/fzf-tab/fzf-tab.plugin.zsh";
         }
       ];
-
-      shellAliases = {
-        x = "xdg-open";
-        zed = "zeditor";
-      };
 
       localVariables = {
         HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND = "";

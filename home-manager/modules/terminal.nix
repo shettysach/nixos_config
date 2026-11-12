@@ -12,6 +12,7 @@
         window-decoration = false;
         confirm-close-surface = false;
         window-inherit-working-directory = false;
+        shell-integration-features = "ssh-env,ssh-terminfo";
         keybind = [
           "super+enter=new_split:auto"
           "super+backspace=close_surface"

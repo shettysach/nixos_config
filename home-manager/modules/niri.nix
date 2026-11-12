@@ -3,8 +3,6 @@
   config,
   ...
 }: {
-  services.wpaperd.enable = true;
-
   programs.niri = {
     enable = true;
     package = pkgs.niri;
@@ -88,8 +86,9 @@
         "Mod+Minus".action.set-column-width = "-5%";
 
         "Mod+D".action.spawn = ["${config.programs.fuzzel.package}/bin/fuzzel"];
-        "Mod+P".action.spawn = ["${../../dots/scripts/power_menu}"];
-        "Mod+I".action.spawn = ["${pkgs.iwmenu}/bin/iwmenu" "-l" "fuzzel" "-s" "2"];
+        "Mod+M".action.spawn = ["${../dots/scripts/power_menu}"];
+        "Mod+I".action.spawn = ["${pkgs.bash}/bin/bash" "${../dots/scripts/network_menu}"];
+        "Mod+P".action.spawn = ["${pkgs.pwmenu}/bin/pwmenu" "-l" "fuzzel" "-s" "2"];
         "Mod+B".action.spawn = ["${pkgs.bzmenu}/bin/bzmenu" "-l" "fuzzel" "-s" "2"];
         "Mod+C".action.spawn = ["${config.services.clipcat.package}/bin/clipcat-menu"];
 

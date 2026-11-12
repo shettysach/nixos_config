@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+notify() { notify-send -u "${2:-normal}" Network "$1"; }
+
+# nmcli escapes colons and backslashes in terse output.
+parse_fields() {
+  local line=$1 char field='' escaped=0 i
+  fields=()
+  for ((i = 0; i < ${#line}; i++)); do
+    char=${line:i:1}
+    if ((escaped)); then
+      field+=$char
+      escaped=0
+    elif [[ $char == '\' ]]; then
+      escaped=1
+    elif [[ $char == ':' ]]; then
+      fields+=("$field")
+      field=''
+    else
+      field+=$char
+    fi
+  done
+  fields+=("$field")
+}
+
+choose() {
+  local prompt=$1
+  local -a options=(--dmenu --index)
+  shift
+  if (($# == 0)); then
+    notify "No ${prompt,,} found"
+    return 1
+  fi
+  [[ $prompt == Network ]] && options+=(--lines "$#")
+  selection=$(printf '%s\n' "$@" | fuzzel "${options[@]}" --prompt "$prompt: ") || return 1
+  [[ $selection =~ ^[0-9]+$ ]] && ((selection < $#))
+}
+
+nm_run() {
+  local error_mode=$1
+  shift
+  if ! output=$(nmcli "$@" 2>&1); then
+    [[ $error_mode == silent ]] || notify "${output:-NetworkManager command failed}" critical
+    return 1
+  fi
+}
+
+start_agent() {
+  if ! pgrep -u "$UID" -x nm-applet >/dev/null; then
+    nm-applet --indicator >/dev/null 2>&1 &
+    sleep 1
+  fi
+}
+
+wifi() {
+  local line active ssid signal security marker
+  local -a fields networks=() labels=()
+  local -A seen=()
+  nm_run notify -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan auto || return
+  while IFS= read -r line; do
+    parse_fields "$line"
+    ((${#fields[@]} == 4)) || continue
+    active=${fields[0]} ssid=${fields[1]} signal=${fields[2]} security=${fields[3]}
+    [[ -n $ssid && ! ${seen[$ssid]+present} ]] || continue
+    seen["$ssid"]=1
+    marker=' '
+    [[ $active == '*' ]] && marker=●
+    networks+=("$ssid")
+    labels+=("$marker  $ssid  $signal%  $security")
+  done <<< "$output"
+  choose Wi-Fi "${labels[@]}" || return
+  ssid=${networks[selection]}
+  start_agent
+  if nm_run notify --wait 90 device wifi connect "$ssid"; then
+    notify "Connected to $ssid"
+  fi
+}
+
+load_active_connections() {
+  local line
+  nm_run notify -t -f UUID connection show --active || return
+  while IFS= read -r line; do
+    [[ -n $line ]] && active["$line"]=1
+  done <<< "$output"
+  return 0
+}
+
+load_connection_profiles() {
+  local vpn_only=$1 line name uuid kind marker
+  local -a fields
+  nm_run notify -t -f NAME,UUID,TYPE connection show || return
+  while IFS= read -r line; do
+    parse_fields "$line"
+    ((${#fields[@]} == 3)) || continue
+    name=${fields[0]} uuid=${fields[1]} kind=${fields[2]}
+    if [[ $vpn_only == yes && $kind != vpn && $kind != wireguard ]]; then continue; fi
+    marker=' '
+    [[ ${active[$uuid]+present} ]] && marker=●
+    names+=("$name") uuids+=("$uuid") kinds+=("$kind")
+    labels+=("$marker  $name  ($kind)")
+  done <<< "$output"
+  return 0
+}
+
+toggle_connection() {
+  local name=$1 uuid=$2 kind=$3 action=up error_mode=notify
+  if [[ ${active[$uuid]+present} ]]; then action=down; else start_agent; fi
+  # NetworkManager already notifies when VPN authentication is cancelled or fails.
+  [[ $action == up && $kind == vpn ]] && error_mode=silent
+  if nm_run "$error_mode" --wait 120 connection "$action" uuid "$uuid"; then
+    if [[ $action == up ]]; then notify "Connected: $name"; else notify "Disconnected: $name"; fi
+  fi
+}
+
+connections() {
+  local vpn_only=$1 prompt=Connections
+  local -a names=() uuids=() kinds=() labels=()
+  local -A active=()
+
+  # Helpers fill these local arrays through Bash's dynamic scoping.
+  load_active_connections || return
+  load_connection_profiles "$vpn_only" || return
+  [[ $vpn_only == yes ]] && prompt=VPNs
+  choose "$prompt" "${labels[@]}" || return
+  toggle_connection "${names[selection]}" "${uuids[selection]}" "${kinds[selection]}"
+}
+
+main() {
+  local -a menu=(
+    $'\U000F05A9  Wi-Fi networks'
+    $'\U000F0337  Saved connections'
+    $'\U000F0582  VPN connections'
+    $'\U000F05AA  Toggle Wi-Fi'
+    $'\U000F0493  Edit connections'
+  )
+  choose Network "${menu[@]}" || return 0
+  case $selection in
+    0) wifi ;;
+    1) connections no ;;
+    2) connections yes ;;
+    3)
+      nm_run notify -t -f WIFI radio || return
+      if [[ $output == enabled ]]; then state=off; else state=on; fi
+      if nm_run notify radio wifi "$state"; then notify "Wi-Fi $state"; fi
+      ;;
+    4) nm-connection-editor >/dev/null 2>&1 & ;;
+  esac
+}
+
+main
