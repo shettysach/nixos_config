@@ -27,14 +27,12 @@ parse_fields() {
 
 choose() {
   local prompt=$1
-  local -a options=(--dmenu --index)
   shift
   if (($# == 0)); then
     notify "No ${prompt,,} found"
     return 1
   fi
-  [[ $prompt == Network ]] && options+=(--lines "$#")
-  selection=$(printf '%s\n' "$@" | fuzzel "${options[@]}" --prompt "$prompt: ") || return 1
+  selection=$(printf '%s\n' "$@" | fuzzel --dmenu --index --minimal-lines --placeholder "$prompt") || return 1
   [[ $selection =~ ^[0-9]+$ ]] && ((selection < $#))
 }
 
@@ -55,7 +53,7 @@ start_agent() {
 }
 
 wifi() {
-  local line active ssid signal security marker
+  local line active ssid signal security marker index
   local -a fields networks=() labels=()
   local -A seen=()
   nm_run notify -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan auto || return
@@ -63,8 +61,15 @@ wifi() {
     parse_fields "$line"
     ((${#fields[@]} == 4)) || continue
     active=${fields[0]} ssid=${fields[1]} signal=${fields[2]} security=${fields[3]}
-    [[ -n $ssid && ! ${seen[$ssid]+present} ]] || continue
-    seen["$ssid"]=1
+    [[ -n $ssid ]] || continue
+    if [[ ${seen[$ssid]+present} ]]; then
+      if [[ $active == '*' ]]; then
+        index=${seen[$ssid]}
+        labels[index]="●  $ssid  $signal%  $security"
+      fi
+      continue
+    fi
+    seen["$ssid"]=${#networks[@]}
     marker=' '
     [[ $active == '*' ]] && marker=●
     networks+=("$ssid")

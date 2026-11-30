@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  pkgs-previous,
   # pkgs-stable,
   llmAgents,
   helium,
@@ -37,21 +36,6 @@
     };
   };
 
-  services.kdeconnect = {
-    enable = true;
-    indicator = true;
-  };
-
-  services.tailscale-systray.enable = true;
-  # services.trayscale.enable = true;
-
-  # services.safeeyes.enable = true;
-
-  programs.dank-calendar = {
-    enable = true;
-    systemd.enable = true;
-  };
-
   home.packages = lib.attrValues {
     # GUI
 
@@ -60,8 +44,7 @@
 
     inherit (llmAgents) chatgpt herdr-app herdr-core;
 
-    inherit (pkgs) spotifast;
-    inherit (pkgs-previous) rustdesk-flutter;
+    inherit (pkgs) spotifast rustdesk-flutter;
     inherit (pkgs) evtest;
     inherit (pkgs) tokei;
 

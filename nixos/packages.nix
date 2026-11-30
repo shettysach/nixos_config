@@ -46,7 +46,7 @@
 
   fonts.packages = lib.attrValues {
     inherit (pkgs) lora work-sans;
-    inherit (pkgs.nerd-fonts) jetbrains-mono;
+    inherit (pkgs.nerd-fonts) go-mono;
     inherit (pkgs.ioskeley-mono) term-nf nf;
   };
 }

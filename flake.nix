@@ -43,8 +43,7 @@
     };
 
     dankcalendar = {
-      # Newer revision 07cd4c3 fails to build due to missing vendored Go packages.
-      url = "github:AvengeMedia/dankcalendar/fe1a21a88ea2a9845983fade11aed72b18f7b9d9";
+      url = "github:AvengeMedia/dankcalendar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

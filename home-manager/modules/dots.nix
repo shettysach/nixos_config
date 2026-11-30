@@ -4,7 +4,13 @@
     jujutsu.enable = true;
 
     imv.enable = true;
-    mpv.enable = true;
+    mpv = {
+      enable = true;
+      config = {
+        gpu-api = "opengl";
+        hwdec = "auto";
+      };
+    };
 
     btop = {
       enable = true;

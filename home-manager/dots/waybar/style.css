@@ -3,18 +3,7 @@
 }
 
 #workspaces button,
-#clock,
-#cpu,
-#memory,
-#disk,
-#tray,
-#bluetooth,
-#idle_inhibitor,
-#backlight,
-#wireplumber,
-#mpris,
-#network,
-#battery {
+#tray {
   padding: 0 10px;
 }
 

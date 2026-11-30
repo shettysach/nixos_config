@@ -11,5 +11,8 @@
     pkgs.intel-media-driver
     pkgs.intel-vaapi-driver
   ];
+
+  # The laptop's display uses i915. Nouveau can hang while probing the discrete GPU.
+  boot.blacklistedKernelModules = ["nouveau"];
   boot.kernelParams = ["i915.enable_guc=2"];
 }

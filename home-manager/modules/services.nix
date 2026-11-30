@@ -1,12 +1,23 @@
 {
   pkgs,
-  pkgs-previous,
   lib,
   ...
 }: {
   home.packages = lib.attrValues {
     inherit (pkgs) wlr-randr wl-mirror wl-clipboard;
     inherit (pkgs.kdePackages) dolphin gwenview okular;
+  };
+
+  services.kdeconnect = {
+    enable = true;
+    indicator = true;
+  };
+
+  services.tailscale-systray.enable = true;
+
+  programs.dank-calendar = {
+    enable = true;
+    systemd.enable = true;
   };
 
   services.wpaperd.enable = true;
@@ -25,6 +36,8 @@
     };
   };
 
+  # services.safeeyes.enable = true;
+
   services.gammastep = {
     enable = true;
     tray = true;
@@ -36,7 +49,6 @@
 
   systemd.user.services.clipcat.Unit.After = ["graphical-session.target"];
   services.clipcat = {
-    package = pkgs-previous.clipcat;
     enable = true;
     enableSystemdUnit = true;
     # Track only regular Ctrl+C clipboard changes. Watching and synchronizing
