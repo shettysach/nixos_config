@@ -15,11 +15,6 @@
 
   services.tailscale-systray.enable = true;
 
-  programs.dank-calendar = {
-    enable = true;
-    systemd.enable = true;
-  };
-
   services.wpaperd.enable = true;
 
   services.mako = {
@@ -39,7 +34,7 @@
   # services.safeeyes.enable = true;
 
   services.gammastep = {
-    enable = true;
+    enable = false;
     tray = true;
     provider = "manual";
     dawnTime = "05:00-07:00";

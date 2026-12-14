@@ -22,7 +22,8 @@
   users.users.sword.shell = pkgs.zsh;
   environment.variables.EDITOR = "nvim";
 
-  time.timeZone = "America/Los_Angeles";
+  # time.timeZone = "America/Los_Angeles";
+  time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_GB.UTF-8";
 
   # SSH and SCP

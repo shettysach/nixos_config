@@ -4,6 +4,8 @@
     zed = "zeditor";
   };
 
+  home.packages = [pkgs.trash-cli];
+
   programs = {
     zsh = {
       enable = true;

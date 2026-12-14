@@ -3,20 +3,20 @@
   image = ./wallpapers/blue_mist.jpg;
   fonts = {
     serif = {
-      name = "Lora";
-      package = pkgs.lora;
+      name = "Geist Serif Square";
+      package = pkgs.geist-font;
     };
+
     sansSerif = {
-      name = "Work Sans";
-      package = pkgs.work-sans;
+      name = "Geist";
+      package = pkgs.geist-font;
     };
+
     monospace = {
       name = "IoskeleyMono Nerd Font Mono";
       package = pkgs.ioskeley-mono.nf;
-
-      # name = "Go Mono Nerd Font";
-      # package = pkgs.nerd-fonts.go-mono;
     };
+
     sizes = {
       terminal = 14;
       popups = 14;

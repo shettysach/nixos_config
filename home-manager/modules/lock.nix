@@ -7,19 +7,20 @@
   systemctl = "${pkgs.systemd}/bin/systemctl";
   lockCmd = "${systemctl} --user start hyprlock.service";
   niri = "${config.programs.niri.package}/bin/niri";
-  centeredLabel = {
-    font_family = config.stylix.fonts.serif.name;
-    color = "rgb(${config.lib.stylix.colors.base05})";
-    halign = "center";
-    valign = "center";
-    shadow_passes = 2;
-  };
 in {
-  programs.hyprlock = {
+  programs.hyprlock = let
+    centeredLabel = {
+      font_family = config.stylix.fonts.serif.name;
+      color = "rgb(${config.lib.stylix.colors.base05})";
+      halign = "center";
+      valign = "center";
+      shadow_passes = 2;
+    };
+  in {
     enable = true;
     settings = {
       general = {
-        hide_cursor = true;
+        hide_cursor = false;
         ignore_empty_input = true;
         immediate_render = true;
       };
@@ -40,9 +41,9 @@ in {
       ];
 
       input-field = {
-        size = "240, 48";
+        size = "300, 60";
         fade_on_empty = true;
-        position = "0, -220";
+        position = "0, -240";
         halign = "center";
         valign = "center";
       };
@@ -57,7 +58,7 @@ in {
     };
     Service = {
       Type = "exec";
-      ExecStart = lib.getExe config.programs.hyprlock.package;
+      ExecStart = "${lib.getExe config.programs.hyprlock.package} --grace 5";
     };
   };
 

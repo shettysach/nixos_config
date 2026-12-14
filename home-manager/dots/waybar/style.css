@@ -35,3 +35,18 @@
 #bluetooth.no-controller {
   color: @base04;
 }
+
+#clock,
+#cpu,
+#memory,
+#disk,
+#mpris,
+#idle_inhibitor,
+#backlight,
+#bluetooth,
+#wireplumber,
+#network,
+#battery {
+  padding: 0;
+  margin: 0;
+}

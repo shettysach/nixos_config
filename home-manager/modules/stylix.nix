@@ -9,15 +9,12 @@
     inherit (import ../../theme.nix {inherit pkgs;}) base16Scheme image fonts cursor opacity icons;
 
     targets = {
-      waybar = {
-        addCss = true;
-      };
+      waybar.addCss = true;
 
       qt.enable = true;
       gtk.enable = true;
-      rofi.enable = false;
 
-      dank-calendar.enable = true;
+      obsidian.enable = false;
       fzf.enable = false;
       neovim.enable = false;
       helix.enable = false;

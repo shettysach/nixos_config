@@ -36,5 +36,5 @@ in {
     lib.mkForce "${fonts.monospace.name}:${fontconfigFeatures}:size=${toString fonts.sizes.popups}";
 
   services.mako.settings.font =
-    lib.mkForce "${fonts.monospace.name} ${toString fonts.sizes.desktop} #${features}";
+    lib.mkForce "${fonts.monospace.name} ${toString fonts.sizes.popups} #${features}";
 }
