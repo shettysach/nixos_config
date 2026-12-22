@@ -2,7 +2,9 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  mediaArt = pkgs.callPackage ../dots/waybar/media-art.nix {};
+in {
   programs.waybar = {
     enable = true;
     systemd = {
@@ -25,7 +27,7 @@
           "cpu"
           "memory"
           "disk#one"
-          "mpris"
+          "cffi/media-art"
         ];
 
         modules-center = ["niri/workspaces"];
@@ -110,16 +112,10 @@
           on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
         };
 
-        mpris = {
-          format = " · 󰏤";
-          format-paused = " · 󰐊";
-          format-stopped = "";
-          tooltip-format = "{dynamic}\n{player}";
-          truncate-hours = true;
-          dynamic-separator = "\n";
-          players = ["*"];
-          on-click = "playerctl play-pause";
-          interval = 1;
+        "cffi/media-art" = {
+          module_path = "${mediaArt}/lib/media-art.so";
+          on-click = "${lib.getExe pkgs.playerctl} play-pause";
+          on-click-right = "${lib.getExe pkgs.playerctl} next";
         };
 
         network = {

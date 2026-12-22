@@ -2,13 +2,21 @@
   border-radius: 0;
 }
 
-#workspaces button {
+.modules-center #workspaces button {
   padding: 0 10px;
 }
 
 .modules-center #workspaces button.focused,
 .modules-center #workspaces button.active {
   color: @base0C;
+}
+
+.modules-center #workspaces button,
+.modules-center #workspaces button.active,
+.modules-center #workspaces button.focused {
+  font-weight: normal;
+  border: none;
+  box-shadow: none;
 }
 
 #mpris,
