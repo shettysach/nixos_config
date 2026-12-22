@@ -1,6 +1,7 @@
 {pkgs}: {
   base16Scheme = ./palettes/night.yaml;
-  image = ./wallpapers/blue_mist.jpg;
+  image = ./wallpapers/boat.jpeg;
+
   fonts = {
     serif = {
       name = "Geist Serif Square";
@@ -24,17 +25,20 @@
       applications = 13;
     };
   };
-  cursor = {
-    package = pkgs.bibata-cursors;
-    name = "Bibata-Original-Classic";
-    size = 23;
-  };
+
   opacity = {
     terminal = 0.85;
     desktop = 0.85;
     applications = 0.85;
     popups = 0.85;
   };
+
+  cursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Original-Classic";
+    size = 23;
+  };
+
   icons = {
     enable = true;
     package = pkgs.kdePackages.breeze-icons;

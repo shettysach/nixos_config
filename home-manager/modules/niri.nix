@@ -1,33 +1,33 @@
 {
   pkgs,
   config,
+  lib,
   ...
 }: {
-  programs.niri = {
+  wayland.windowManager.niri = {
     enable = true;
     package = pkgs.niri;
 
     settings = {
-      overview = {
-        workspace-shadow.enable = false;
-      };
-
-      layer-rules = [
+      overview.workspace-shadow.off = {};
+      _children = [
         {
-          matches = [{namespace = "^wpaperd-";}];
-          place-within-backdrop = true;
+          layer-rule._children = [
+            {match._props.namespace = "^wpaperd-";}
+            {place-within-backdrop = true;}
+          ];
+        }
+        {
+          window-rule._children = [
+            {draw-border-with-background = false;}
+            {default-column-width.proportion = 0.5;}
+            {open-maximized-to-edges = true;}
+            {exclude._props.is-floating = true;}
+          ];
         }
       ];
 
-      prefer-no-csd = true;
-      window-rules = [
-        {
-          draw-border-with-background = false;
-          default-column-width.proportion = 0.5;
-          open-maximized-to-edges = true;
-          excludes = [{is-floating = true;}];
-        }
-      ];
+      prefer-no-csd = {};
 
       environment = {
         CLUTTER_BACKEND = "wayland";
@@ -42,109 +42,118 @@
         XDG_CURRENT_DESKTOP = "niri";
       };
 
-      hotkey-overlay.skip-at-startup = true;
-      input.focus-follows-mouse.enable = true;
-      input.touchpad.tap = true;
+      hotkey-overlay.skip-at-startup = {};
+      input.focus-follows-mouse = {};
+      input.touchpad.tap = {};
 
-      layout.border.width = 1;
+      cursor = lib.optionalAttrs (config.stylix.cursor != null) {
+        xcursor-size = config.stylix.cursor.size;
+        xcursor-theme = config.stylix.cursor.name;
+      };
+      layout.focus-ring.off = {};
+      layout.border = {
+        on = {};
+        width = 1;
+        active-color = config.lib.stylix.colors.withHashtag.base0D;
+        inactive-color = config.lib.stylix.colors.withHashtag.base03;
+      };
       layout.gaps = 0;
       layout.background-color = "transparent";
 
-      animations.enable = true;
       animations.slowdown = 0.5;
 
       input.mod-key = "Alt";
       input.mod-key-nested = "Super";
 
       binds = {
-        "Mod+Return".action.spawn = ["ghostty" "+new-window"];
+        "Mod+Return".spawn = ["ghostty" "+new-window"];
 
-        "Mod+Backspace".action.close-window = {};
+        "Mod+Backspace".close-window = {};
 
-        "Mod+Escape".action.toggle-keyboard-shortcuts-inhibit = {};
+        "Mod+Escape".toggle-keyboard-shortcuts-inhibit = {};
 
-        "Mod+Q".action.spawn = ["systemctl" "--user" "kill" "--signal=SIGUSR1" "--kill-whom=main" "waybar.service"];
+        "Mod+Q".spawn = ["systemctl" "--user" "kill" "--signal=SIGUSR1" "--kill-whom=main" "waybar.service"];
 
-        "Mod+K".action.focus-window-or-workspace-up = {};
-        "Mod+J".action.focus-window-or-workspace-down = {};
-        "Mod+H".action.focus-column-left = {};
-        "Mod+L".action.focus-column-right = {};
-        "Mod+F".action.fullscreen-window = {};
+        "Mod+K".focus-window-or-workspace-up = {};
+        "Mod+J".focus-window-or-workspace-down = {};
+        "Mod+H".focus-column-left = {};
+        "Mod+L".focus-column-right = {};
+        "Mod+F".fullscreen-window = {};
 
-        "Mod+Backslash".action.maximize-window-to-edges = {};
-        "Mod+O".action.toggle-overview = {};
+        "Mod+Backslash".maximize-window-to-edges = {};
+        "Mod+O".toggle-overview = {};
 
-        "Mod+Shift+H".action.move-column-left = {};
-        "Mod+Shift+J".action.move-window-down-or-to-workspace-down = {};
-        "Mod+Shift+K".action.move-window-up-or-to-workspace-up = {};
-        "Mod+Shift+L".action.move-column-right = {};
+        "Mod+Shift+H".move-column-left = {};
+        "Mod+Shift+J".move-window-down-or-to-workspace-down = {};
+        "Mod+Shift+K".move-window-up-or-to-workspace-up = {};
+        "Mod+Shift+L".move-column-right = {};
 
-        "Mod+BracketLeft".action.consume-or-expel-window-left = {};
-        "Mod+BracketRight".action.consume-or-expel-window-right = {};
+        "Mod+BracketLeft".consume-or-expel-window-left = {};
+        "Mod+BracketRight".consume-or-expel-window-right = {};
 
-        "Mod+Equal".action.set-column-width = "+5%";
-        "Mod+Minus".action.set-column-width = "-5%";
+        "Mod+Equal".set-column-width = "+5%";
+        "Mod+Minus".set-column-width = "-5%";
 
-        "Mod+D".action.spawn = ["${config.programs.fuzzel.package}/bin/fuzzel"];
-        "Mod+M".action.spawn = ["${../dots/scripts/power_menu}"];
-        "Mod+I".action.spawn = ["${pkgs.bash}/bin/bash" "${../dots/scripts/network_menu}"];
-        "Mod+P".action.spawn = ["${pkgs.pwmenu}/bin/pwmenu" "-l" "fuzzel" "-s" "2"];
-        "Mod+B".action.spawn = ["${pkgs.bzmenu}/bin/bzmenu" "-l" "fuzzel" "-s" "2"];
-        "Mod+C".action.spawn = ["${config.services.clipcat.package}/bin/clipcat-menu"];
+        "Mod+D".spawn = ["${config.programs.fuzzel.package}/bin/fuzzel"];
+        "Mod+M".spawn = ["${../dots/scripts/power_menu}"];
+        "Mod+I".spawn = ["${pkgs.bash}/bin/bash" "${../dots/scripts/network_menu}"];
+        "Mod+P".spawn = ["${pkgs.pwmenu}/bin/pwmenu" "-l" "fuzzel" "-s" "2"];
+        "Mod+B".spawn = ["${pkgs.bzmenu}/bin/bzmenu" "-l" "fuzzel" "-s" "2"];
+        "Mod+C".spawn = ["${config.services.clipcat.package}/bin/clipcat-menu"];
 
-        "Mod+S".action.screenshot = {};
+        "Mod+S".screenshot = {};
 
-        "Mod+Space".action.switch-focus-between-floating-and-tiling = {};
-        "Mod+Shift+Space".action.toggle-window-floating = {};
+        "Mod+Space".switch-focus-between-floating-and-tiling = {};
+        "Mod+Shift+Space".toggle-window-floating = {};
 
         "XF86AudioRaiseVolume" = {
-          allow-when-locked = true;
-          action.spawn = ["wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+"];
+          _props.allow-when-locked = true;
+          spawn = ["wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+"];
         };
 
         "XF86AudioLowerVolume" = {
-          allow-when-locked = true;
-          action.spawn = ["wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"];
+          _props.allow-when-locked = true;
+          spawn = ["wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"];
         };
 
         "XF86AudioMute" = {
-          allow-when-locked = true;
-          action.spawn = ["wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"];
+          _props.allow-when-locked = true;
+          spawn = ["wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"];
         };
 
         "XF86AudioMicMute" = {
-          allow-when-locked = true;
-          action.spawn = ["wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"];
+          _props.allow-when-locked = true;
+          spawn = ["wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"];
         };
 
         "XF86MonBrightnessDown" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.brightnessctl}/bin/brightnessctl" "set" "5%-"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.brightnessctl}/bin/brightnessctl" "set" "5%-"];
         };
 
         "XF86MonBrightnessUp" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.brightnessctl}/bin/brightnessctl" "set" "5%+"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.brightnessctl}/bin/brightnessctl" "set" "5%+"];
         };
 
         "XF86AudioPlay" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
         };
 
         "XF86AudioPause" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
         };
 
         "XF86AudioNext" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "next"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "next"];
         };
 
         "XF86AudioPrev" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "previous"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "previous"];
         };
       };
     };

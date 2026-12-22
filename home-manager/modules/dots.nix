@@ -1,4 +1,4 @@
-{spotify-player, ...}: {
+{
   programs = {
     delta.enable = true;
     jujutsu.enable = true;
@@ -36,7 +36,6 @@
 
     spotify-player = {
       enable = true;
-      package = spotify-player;
       settings = {
         progress_bar_position = "Right";
         cover_img_width = 7;

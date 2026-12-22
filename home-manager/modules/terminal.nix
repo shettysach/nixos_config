@@ -7,7 +7,7 @@
       settings = {
         quit-after-last-window-closed = false;
         resize-overlay = "never";
-        window-padding-balance = true;
+        window-padding-balance = false;
         cursor-style-blink = false;
         window-decoration = false;
         confirm-close-surface = false;
@@ -57,6 +57,7 @@
         ];
       };
     };
+
     kitty = {
       enable = false;
       settings = {

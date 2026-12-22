@@ -34,6 +34,11 @@
       enable = true;
       package = llmAgents.codex;
     };
+
+    pi-coding-agent = {
+      enable = true;
+      package = llmAgents.pi;
+    };
   };
 
   home.packages = lib.attrValues {

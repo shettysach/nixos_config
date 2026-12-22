@@ -44,7 +44,7 @@
             critical = 90;
           };
           interval = 10;
-          format = "CPU {usage:02}% · ";
+          format = " {usage:02}% · ";
         };
 
         memory = {
@@ -54,7 +54,7 @@
             critical = 85;
           };
           interval = 10;
-          format = "MEM {:2}% · ";
+          format = " {:02}% · ";
         };
 
         "disk#one" = {
@@ -64,7 +64,7 @@
             critical = 95;
           };
           interval = 30;
-          format = "DISK {percentage_used:2}%";
+          format = "󰋊 {percentage_used:02}%";
           path = "/";
         };
 
@@ -74,15 +74,15 @@
         };
 
         bluetooth = {
-          format = "BLU {status} · ";
-          format-connected-battery = "BLU {device_battery_percentage}% · ";
+          format = "󰂯 {status} · ";
+          format-connected-battery = "󰂱 {device_battery_percentage}% · ";
           tooltip-format-connected = "{device_enumerate}";
           tooltip-format-enumerate-connected = "{device_alias}\t{device_address}";
           on-click = "${pkgs.bzmenu}/bin/bzmenu -l fuzzel -s 2";
         };
 
         idle_inhibitor = {
-          format = "{icon} · ";
+          format = " · {icon} · ";
           format-icons = {
             activated = "󱙱";
             deactivated = "󰌾";
@@ -90,27 +90,29 @@
         };
 
         backlight = {
-          format = "BRI {percent}% · ";
+          format = "{icon} {percent:02}% · ";
+          format-icons = ["󰃞" "󰃟" "󰃠"];
         };
 
         "wireplumber#sink" = {
-          format = "SPK {volume}% · ";
-          format-muted = "SPK mute · ";
+          format = "{icon} {volume:02}% · ";
+          format-icons = ["󰕿" "󰖀" "󰕾"];
+          format-muted = "󰝟 mute · ";
           on-click = "pavucontrol -t 3";
           on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
         };
 
         "wireplumber#source" = {
           node-type = "Audio/Source";
-          format = "MIC {volume}% · ";
-          format-muted = "MIC mute · ";
+          format = "󰍬 {volume}% · ";
+          format-muted = "󰍭 mute · ";
           on-click = "pavucontrol -t 4";
           on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
         };
 
         mpris = {
-          format = " · MEDIA 󰏤";
-          format-paused = " · MEDIA 󰐊";
+          format = " · 󰏤";
+          format-paused = " · 󰐊";
           format-stopped = "";
           tooltip-format = "{dynamic}\n{player}";
           truncate-hours = true;
@@ -121,9 +123,10 @@
         };
 
         network = {
-          format-wifi = "WIFI {signalStrength}% · ";
-          format-ethernet = "ETH {ifname} · ";
-          format-disconnected = "NONE · ";
+          format-wifi = "{icon} {signalStrength:02}% · ";
+          format-icons = ["󰤯" "󰤟" "󰤢" "󰤥" "󰤨"];
+          format-ethernet = "󰈀 {ifname} · ";
+          format-disconnected = "󰤮 none · ";
           tooltip-format = "{essid} - {ifname}";
           tooltip-format-disconnected = "Disconnected";
           interval = 30;
@@ -136,8 +139,12 @@
             warning = 50;
             critical = 20;
           };
-          format = "BAT {capacity}%";
-          format-charging = "CHG {capacity}%";
+          format = "{icon} {capacity:02}%";
+          format-icons = {
+            default = ["󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹"];
+            charging = "󱐋";
+          };
+          format-charging = "{icon} {capacity:02}%";
           events = {
             on-discharging-warning = "notify-send -u low 'BATTERY LOW' -t 60000";
             on-discharging-critical = "notify-send -u critical 'BATTERY CRITICAL' -t 60000";

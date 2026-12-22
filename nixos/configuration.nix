@@ -1,9 +1,7 @@
 {
   pkgs,
-  inputs,
   ...
 }: {
-  nixpkgs.overlays = [inputs.niri.overlays.niri];
   imports = [
     ./hardware-configuration.nix
     ./packages.nix

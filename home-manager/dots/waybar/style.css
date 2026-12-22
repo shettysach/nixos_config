@@ -2,9 +2,13 @@
   border-radius: 0;
 }
 
-#workspaces button,
-#tray {
+#workspaces button {
   padding: 0 10px;
+}
+
+.modules-center #workspaces button.focused,
+.modules-center #workspaces button.active {
+  color: @base0C;
 }
 
 #mpris,

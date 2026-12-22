@@ -34,7 +34,7 @@
   # services.safeeyes.enable = true;
 
   services.gammastep = {
-    enable = false;
+    enable = true;
     tray = true;
     provider = "manual";
     dawnTime = "05:00-07:00";

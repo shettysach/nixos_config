@@ -6,11 +6,11 @@
 }: let
   systemctl = "${pkgs.systemd}/bin/systemctl";
   lockCmd = "${systemctl} --user start hyprlock.service";
-  niri = "${config.programs.niri.package}/bin/niri";
+  niri = "${config.wayland.windowManager.niri.package}/bin/niri";
 in {
   programs.hyprlock = let
     centeredLabel = {
-      font_family = config.stylix.fonts.serif.name;
+      font_family = config.stylix.fonts.sansSerif.name;
       color = "rgb(${config.lib.stylix.colors.base05})";
       halign = "center";
       valign = "center";
