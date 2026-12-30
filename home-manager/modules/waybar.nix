@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  config,
   ...
 }: let
   mediaArt = pkgs.callPackage ../dots/waybar/media-art.nix {};
@@ -93,7 +94,7 @@ in {
 
         backlight = {
           format = "{icon} {percent:02}% · ";
-          format-icons = ["󰃞" "󰃟" "󰃠"];
+          format-icons = ["󰃚" "󰃛" "󰃜"];
         };
 
         "wireplumber#sink" = {
@@ -115,6 +116,7 @@ in {
         "cffi/media-art" = {
           module_path = "${mediaArt}/lib/media-art.so";
           on-click = "${lib.getExe pkgs.playerctl} play-pause";
+          on-double-click = "${pkgs.bash}/bin/bash ${../dots/scripts/media_menu} ${config.programs.fuzzel.package}/bin/fuzzel --dmenu";
           on-click-right = "${lib.getExe pkgs.playerctl} next";
         };
 
@@ -126,7 +128,7 @@ in {
           tooltip-format = "{essid} - {ifname}";
           tooltip-format-disconnected = "Disconnected";
           interval = 30;
-          on-click = "${pkgs.bash}/bin/bash ${../dots/scripts/network_menu}";
+          on-click = "${pkgs.bash}/bin/bash ${../dots/scripts/network_menu} ${config.programs.fuzzel.package}/bin/fuzzel --dmenu";
         };
 
         battery = {

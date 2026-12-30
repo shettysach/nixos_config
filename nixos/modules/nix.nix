@@ -1,4 +1,19 @@
-{...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
+  environment.systemPackages = lib.attrValues {
+    inherit
+      (pkgs)
+      # -- Nix --
+      home-manager
+      alejandra
+      cachix
+      rom
+      ;
+  };
+
   programs.nh = {
     enable = true;
     flake = "/home/sword/.config/snow";

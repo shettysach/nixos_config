@@ -94,13 +94,6 @@
         "Mod+Equal".set-column-width = "+5%";
         "Mod+Minus".set-column-width = "-5%";
 
-        "Mod+D".spawn = ["${config.programs.fuzzel.package}/bin/fuzzel"];
-        "Mod+M".spawn = ["${../dots/scripts/power_menu}"];
-        "Mod+I".spawn = ["${pkgs.bash}/bin/bash" "${../dots/scripts/network_menu}"];
-        "Mod+P".spawn = ["${pkgs.pwmenu}/bin/pwmenu" "-l" "fuzzel" "-s" "2"];
-        "Mod+B".spawn = ["${pkgs.bzmenu}/bin/bzmenu" "-l" "fuzzel" "-s" "2"];
-        "Mod+C".spawn = ["${config.services.clipcat.package}/bin/clipcat-menu"];
-
         "Mod+S".screenshot = {};
 
         "Mod+Space".switch-focus-between-floating-and-tiling = {};

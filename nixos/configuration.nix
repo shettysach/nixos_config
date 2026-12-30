@@ -1,13 +1,8 @@
-{
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
-    ./packages.nix
     ./modules/mod.nix
-    ./intel.nix
-    # ./nvidia.nix
+    ./packages.nix
   ];
 
   users.users.sword = {

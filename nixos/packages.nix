@@ -11,10 +11,6 @@
   environment.systemPackages = lib.attrValues {
     inherit
       (pkgs)
-      # -- Nix --
-      home-manager
-      alejandra
-      cachix
       # -- Dev --
       git
       git-lfs
@@ -30,11 +26,8 @@
       zip
       unzip
       killall
-      powertop
-      libnotify
-      evtest
-      # --
       playerctl
+      libnotify
       pavucontrol
       # --
       # Dell

@@ -14,5 +14,8 @@
     # ./kde.nix
 
     ./stylix.nix
+
+    ./intel.nix
+    # ./nvidia.nix
   ];
 }

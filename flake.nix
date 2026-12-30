@@ -19,7 +19,7 @@
 
     ghostty.url = "github:ghostty-org/ghostty";
 
-    neovim-nightly. url = "github:nix-community/neovim-nightly-overlay";
+    neovim-nightly.url = "github:nix-community/neovim-nightly-overlay";
 
     helium = {
       url = "github:amaanq/helium-flake";

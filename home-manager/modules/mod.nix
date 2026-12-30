@@ -14,7 +14,9 @@
     ./waybar.nix
     ./xdg.nix
     ./lock.nix
+
     ./fuzzel.nix
+
     ./services.nix
   ];
 }

@@ -55,8 +55,8 @@
           zstyle ':fzf-tab:*' fzf-flags --color=16 --preview-window=sharp --prompt='❯ '
           zstyle ':fzf-tab:complete:cd:*' fzf-preview 'lsr -1 $realpath'
 
-          precmd() { precmd() { echo } }
-          alias clear="precmd() { precmd() { echo } } && clear"
+          # precmd() { precmd() { echo } }
+          # alias clear="precmd() { precmd() { echo } } && clear"
         '';
     };
 

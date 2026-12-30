@@ -3,24 +3,23 @@
 typedef struct {
   GtkWidget *label;
   GCancellable *lifetime;
-  GCancellable *art_request;
-  GdkPixbuf *artwork;
-  char *art_url;
-  char *tooltip_markup;
-  guint timer;
+  GtkWidget *tooltip_content;
+  GDBusConnection *bus;
+  guint names_subscription;
+  guint properties_subscription;
   gboolean reading;
+  gboolean pending;
 } Media;
 
 const size_t wbcffi_version = 2;
 const int IMAGE_SIZE = 96;
+static const int TOOLTIP_TEXT_WIDTH_CHARS = 36;
 
 static void free_media(gpointer data) {
   Media *media = data;
   g_clear_object(&media->lifetime);
-  g_clear_object(&media->art_request);
-  g_clear_object(&media->artwork);
-  g_free(media->art_url);
-  g_free(media->tooltip_markup);
+  g_clear_object(&media->tooltip_content);
+  g_clear_object(&media->bus);
   g_free(media);
 }
 
@@ -31,10 +30,9 @@ static gboolean show_tooltip(GtkWidget *label, int x, int y, gboolean keyboard,
   (void)y;
   (void)keyboard;
   Media *media = data;
-  if (!media->tooltip_markup)
+  if (!media->tooltip_content)
     return FALSE;
-  gtk_tooltip_set_markup(tooltip, media->tooltip_markup);
-  gtk_tooltip_set_icon(tooltip, media->artwork);
+  gtk_tooltip_set_custom(tooltip, media->tooltip_content);
   return TRUE;
 }
 
@@ -64,29 +62,15 @@ static void load_art(GTask *task, gpointer source, gpointer url,
 
 static void art_ready(GObject *source, GAsyncResult *result, gpointer data) {
   (void)data;
-  Media *media = g_object_get_data(source, "media-art");
-  GTask *task = G_TASK(result);
-  if (g_cancellable_is_cancelled(g_task_get_cancellable(task)))
-    return;
-  media->artwork = g_task_propagate_pointer(task, NULL);
-  if (media->artwork)
-    gtk_widget_trigger_tooltip_query(media->label);
+  g_autoptr(GdkPixbuf) artwork = g_task_propagate_pointer(G_TASK(result), NULL);
+  if (artwork)
+    gtk_image_set_from_pixbuf(GTK_IMAGE(source), artwork);
 }
 
-static void update_art(Media *media, const char *url) {
-  if (g_strcmp0(url, media->art_url) == 0)
-    return;
-  if (media->art_request)
-    g_cancellable_cancel(media->art_request);
-  g_clear_object(&media->art_request);
-  g_clear_object(&media->artwork);
-  g_free(media->art_url);
-  media->art_url = g_strdup(url);
+static void add_art(Media *media, GtkWidget *image, const char *url) {
   if (!url || !*url)
     return;
-
-  media->art_request = g_cancellable_new();
-  GTask *task = g_task_new(media->label, media->art_request, art_ready, NULL);
+  GTask *task = g_task_new(image, media->lifetime, art_ready, NULL);
   g_task_set_task_data(task, g_strdup(url), g_free);
   g_task_run_in_thread(task, load_art);
   g_object_unref(task);
@@ -111,6 +95,8 @@ static char *format_tooltip(char **fields) {
   return g_string_free(markup, FALSE);
 }
 
+static gboolean read_metadata(gpointer data);
+
 static void metadata_ready(GObject *source, GAsyncResult *result,
                            gpointer data) {
   GtkWidget *label = data;
@@ -120,42 +106,65 @@ static void metadata_ready(GObject *source, GAsyncResult *result,
       G_SUBPROCESS(source), result, &output, NULL, NULL);
   media->reading = FALSE;
   if (!g_cancellable_is_cancelled(media->lifetime)) {
-    g_auto(GStrv) fields =
+    g_auto(GStrv) records =
         read && g_subprocess_get_successful(G_SUBPROCESS(source))
-            ? g_strsplit(g_strchomp(output), "\x1f", 6)
+            ? g_strsplit(g_strchomp(output), "\n", -1)
             : NULL;
-    gboolean playing = fields && g_strcmp0(fields[0], "Playing") == 0;
-    gboolean paused = fields && g_strcmp0(fields[0], "Paused") == 0;
-    gboolean visible = (playing || paused) && g_strv_length(fields) == 6;
-    if (visible) {
-      char *markup = format_tooltip(fields + 1);
-      gboolean refresh_tooltip =
-          g_strcmp0(media->tooltip_markup, markup) != 0 ||
-          g_strcmp0(media->art_url, fields[5]) != 0;
-      g_free(media->tooltip_markup);
-      media->tooltip_markup = markup;
-      const char *icon = playing ? " · 󰏤" : " · 󰐊";
-      if (g_strcmp0(gtk_label_get_text(GTK_LABEL(label)), icon) != 0)
-        gtk_label_set_text(GTK_LABEL(label), icon);
-      update_art(media, fields[5]);
-      if (refresh_tooltip)
-        gtk_widget_trigger_tooltip_query(label);
-    } else {
-      g_clear_pointer(&media->tooltip_markup, g_free);
-      update_art(media, NULL);
+    GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+    g_object_ref_sink(content);
+    gboolean visible = FALSE;
+    gboolean any_playing = FALSE;
+    for (guint i = 0; records && records[i]; i++) {
+      g_auto(GStrv) fields = g_strsplit(records[i], "\x1f", 6);
+      if (g_strv_length(fields) != 6)
+        continue;
+      gboolean playing = g_str_equal(fields[0], "Playing");
+      if (!playing && !g_str_equal(fields[0], "Paused"))
+        continue;
+      visible = TRUE;
+      any_playing |= playing;
+      GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+      GtkWidget *image = gtk_image_new();
+      GtkWidget *text = gtk_label_new(NULL);
+      g_autofree char *markup = format_tooltip(fields + 1);
+      gtk_label_set_markup(GTK_LABEL(text), markup);
+      gtk_label_set_xalign(GTK_LABEL(text), 0);
+      gtk_label_set_line_wrap(GTK_LABEL(text), TRUE);
+      gtk_label_set_line_wrap_mode(GTK_LABEL(text), PANGO_WRAP_WORD_CHAR);
+      gtk_label_set_max_width_chars(GTK_LABEL(text), TOOLTIP_TEXT_WIDTH_CHARS);
+      gtk_box_pack_start(GTK_BOX(row), image, FALSE, FALSE, 0);
+      gtk_box_pack_start(GTK_BOX(row), text, FALSE, FALSE, 0);
+      gtk_box_pack_start(GTK_BOX(content), row, FALSE, FALSE, 0);
+      add_art(media, image, fields[5]);
     }
+    g_clear_object(&media->tooltip_content);
+    if (visible) {
+      gtk_label_set_text(GTK_LABEL(label),
+                         any_playing ? " · 󰐊 playing" : " · 󰏤 paused");
+      media->tooltip_content = content;
+      gtk_widget_show_all(content);
+    } else {
+      g_object_unref(content);
+    }
+    gtk_widget_trigger_tooltip_query(label);
     gtk_widget_set_visible(label, visible);
+  }
+  if (media->pending && !g_cancellable_is_cancelled(media->lifetime)) {
+    media->pending = FALSE;
+    read_metadata(media);
   }
   g_object_unref(label);
 }
 
 static gboolean read_metadata(gpointer data) {
   Media *media = data;
-  if (media->reading)
+  if (media->reading) {
+    media->pending = TRUE;
     return G_SOURCE_CONTINUE;
+  }
   GSubprocess *process = g_subprocess_new(
       G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL,
-      PLAYERCTL, "metadata", "--format",
+      PLAYERCTL, "--all-players", "metadata", "--format",
       "{{status}}\x1f{{title}}\x1f{{artist}}\x1f{{album}}\x1f{{playerName}}"
       "\x1f{{mpris:artUrl}}",
       NULL);
@@ -167,6 +176,23 @@ static gboolean read_metadata(gpointer data) {
     g_object_unref(process);
   }
   return G_SOURCE_CONTINUE;
+}
+
+static void bus_changed(GDBusConnection *connection, const char *sender,
+                        const char *path, const char *interface,
+                        const char *signal, GVariant *parameters,
+                        gpointer data) {
+  (void)connection;
+  (void)sender;
+  (void)path;
+  (void)interface;
+  if (g_str_equal(signal, "NameOwnerChanged")) {
+    const char *name;
+    g_variant_get_child(parameters, 0, "&s", &name);
+    if (!g_str_has_prefix(name, "org.mpris.MediaPlayer2."))
+      return;
+  }
+  read_metadata(data);
 }
 
 void *wbcffi_init(const wbcffi_init_info *info,
@@ -186,17 +212,29 @@ void *wbcffi_init(const wbcffi_init_info *info,
   g_signal_connect(media->label, "query-tooltip", G_CALLBACK(show_tooltip),
                    media);
   gtk_container_add(info->get_root_widget(info->obj), media->label);
-  media->timer = g_timeout_add_seconds(1, read_metadata, media);
+  media->bus = g_bus_get_sync(G_BUS_TYPE_SESSION, media->lifetime, NULL);
+  if (media->bus) {
+    media->names_subscription = g_dbus_connection_signal_subscribe(
+        media->bus, "org.freedesktop.DBus", "org.freedesktop.DBus",
+        "NameOwnerChanged", "/org/freedesktop/DBus", NULL,
+        G_DBUS_SIGNAL_FLAGS_NONE, bus_changed, media, NULL);
+    media->properties_subscription = g_dbus_connection_signal_subscribe(
+        media->bus, NULL, "org.freedesktop.DBus.Properties",
+        "PropertiesChanged", "/org/mpris/MediaPlayer2",
+        "org.mpris.MediaPlayer2.Player", G_DBUS_SIGNAL_FLAGS_NONE,
+        bus_changed, media, NULL);
+  }
   read_metadata(media);
   return media;
 }
 
 void wbcffi_deinit(void *instance) {
   Media *media = instance;
-  g_source_remove(media->timer);
+  if (media->bus) {
+    g_dbus_connection_signal_unsubscribe(media->bus, media->names_subscription);
+    g_dbus_connection_signal_unsubscribe(media->bus, media->properties_subscription);
+  }
   g_cancellable_cancel(media->lifetime);
-  if (media->art_request)
-    g_cancellable_cancel(media->art_request);
 }
 
 void wbcffi_update(void *instance) { (void)instance; }

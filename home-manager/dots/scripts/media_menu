@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+if (($# < 1)); then
+  printf 'Usage: %s FUZZEL_COMMAND [ARG ...]\n' "$0" >&2
+  exit 2
+fi
+readonly -a menu_command=("$@")
+
+# Fuzzel accepts Rofi's icon metadata after a NUL on each dmenu row.
+row_format='%s\0icon\x1f%s\n'
+
+previous_player=''
+while true; do
+  players=$(playerctl --list-all) || exit 0
+  entries=()
+  targets=()
+  selection_options=()
+  while IFS= read -r player; do
+    [[ -n $player ]] || continue
+    status=$(playerctl --player "$player" status) || continue
+    case $status in
+      Playing) icon=$'\U000F040A' ;;
+      Paused|Stopped) icon=$'\U000F03E4' ;;
+      *) continue ;;
+    esac
+    if [[ $player == "$previous_player" ]]; then
+      selection_options=("--select-index=${#targets[@]}")
+    fi
+    title=$(playerctl --player "$player" metadata title 2>/dev/null) || title=''
+    title=${title//$'\n'/ }
+    title=${title//$'\r'/ }
+    label="$icon  ${title:-$player}"
+    app=${player%.instance*}
+    entries+=("$label" "$app,multimedia-player")
+    targets+=("$player")
+  done <<< "$players"
+
+  if ((${#entries[@]} == 0)); then
+    exit 0
+  fi
+
+  selected=$(printf "$row_format" "${entries[@]}" |
+    "${menu_command[@]}" --index "${selection_options[@]}") || exit 0
+  if ! [[ $selected =~ ^(0|[1-9][0-9]*)$ ]] || ((selected >= ${#targets[@]})); then
+    exit 0
+  fi
+  previous_player=${targets[selected]}
+  playerctl --player "$previous_player" play-pause || exit $?
+done

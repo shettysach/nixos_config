@@ -1,6 +1,6 @@
 {pkgs}: {
   base16Scheme = ./palettes/night.yaml;
-  image = ./wallpapers/boat.jpeg;
+  image = ./wallpapers/gradient.webp;
 
   fonts = {
     serif = {
@@ -26,11 +26,13 @@
     };
   };
 
-  opacity = {
-    terminal = 0.85;
-    desktop = 0.85;
-    applications = 0.85;
-    popups = 0.85;
+  opacity = let
+    value = 0.9;
+  in {
+    terminal = value;
+    desktop = value;
+    applications = value;
+    popups = value;
   };
 
   cursor = {

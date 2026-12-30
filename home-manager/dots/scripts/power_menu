@@ -2,6 +2,12 @@
 
 set -euo pipefail
 
+if (($# == 0)); then
+  printf 'Usage: %s MENU_COMMAND [ARG ...]\n' "$0" >&2
+  exit 2
+fi
+readonly -a menu_command=("$@")
+
 readonly menu=(
   $'\U000F0425  Shutdown'
   $'\U000F0709  Reboot'
@@ -14,11 +20,11 @@ readonly menu=(
 
 confirm() {
   local choice
-  choice=$(printf '%s\n' $'󰄬  Yes' $'󰅖  No' | fuzzel --dmenu --lines=2) || return 1
+  choice=$(printf '%s\n' $'󰄬  Yes' $'󰅖  No' | "${menu_command[@]}") || return 1
   [[ "$choice" == *"Yes" ]]
 }
 
-selection=$(printf '%s\n' "${menu[@]}" | fuzzel --dmenu --lines="${#menu[@]}") || exit 0
+selection=$(printf '%s\n' "${menu[@]}" | "${menu_command[@]}") || exit 0
 
 case "$selection" in
   *"Shutdown")

@@ -2,6 +2,12 @@
 
 set -uo pipefail
 
+if (($# == 0)); then
+  printf 'Usage: %s MENU_COMMAND [ARG ...]\n' "$0" >&2
+  exit 2
+fi
+readonly -a menu_command=("$@")
+
 notify() { notify-send -u "${2:-normal}" Network "$1"; }
 
 # nmcli escapes colons and backslashes in terse output.
@@ -32,7 +38,7 @@ choose() {
     notify "No ${prompt,,} found"
     return 1
   fi
-  selection=$(printf '%s\n' "$@" | fuzzel --dmenu --index --minimal-lines --placeholder "$prompt") || return 1
+  selection=$(printf '%s\n' "$@" | "${menu_command[@]}" --index --placeholder "$prompt") || return 1
   [[ $selection =~ ^[0-9]+$ ]] && ((selection < $#))
 }
 

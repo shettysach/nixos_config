@@ -46,6 +46,7 @@
         language = [
           {
             name = "nix";
+            language-servers = ["nib"];
             auto-format = true;
             formatter.command = "alejandra";
           }
@@ -60,6 +61,10 @@
         ];
 
         language-server = {
+          nib = {
+            command = "nib";
+            args = ["lsp"];
+          };
           rust-analyzer = {
             config = {
               provideFormatter = true;

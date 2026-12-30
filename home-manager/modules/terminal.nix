@@ -7,7 +7,7 @@
       settings = {
         quit-after-last-window-closed = false;
         resize-overlay = "never";
-        window-padding-balance = false;
+        window-padding-balance = true;
         cursor-style-blink = false;
         window-decoration = false;
         confirm-close-surface = false;
